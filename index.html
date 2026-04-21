@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Petit liste de question 🖤</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Cinzel:wght@400;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:        #0a0a0f;
+      --surface:   #111118;
+      --border:    #2a2a3a;
+      --gold:      #c9a84c;
+      --gold-dim:  #7a6030;
+      --text:      #e8e0d0;
+      --text-dim:  #7a7468;
+      --red:       #8b2020;
+      --green-lit: #2ecc71;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Cormorant Garamond', serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 0; opacity: 0.4;
+    }
+
+    .stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .star {
+      position: absolute; width: 2px; height: 2px;
+      background: var(--gold); border-radius: 50%; opacity: 0;
+      animation: twinkle var(--d) var(--delay) infinite ease-in-out;
+    }
+    @keyframes twinkle {
+      0%,100% { opacity: 0; transform: scale(0.5); }
+      50%     { opacity: var(--op); transform: scale(1); }
+    }
+
+    .container {
+      position: relative; z-index: 1;
+      max-width: 700px; margin: 0 auto;
+      padding: 3rem 1.5rem 6rem;
+    }
+
+    header { text-align: center; margin-bottom: 3rem; animation: fadeDown 1s ease both; }
+    .header-ornament {
+      font-size: 0.75rem; letter-spacing: 0.4em;
+      color: var(--gold-dim); text-transform: uppercase;
+      font-family: 'Cinzel', serif; margin-bottom: 1rem;
+    }
+    header h1 {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.8rem, 5vw, 3rem); font-weight: 600;
+      color: var(--gold); letter-spacing: 0.1em;
+      text-shadow: 0 0 40px rgba(201,168,76,0.3);
+    }
+    header p {
+      margin-top: 1rem; font-size: 1.15rem;
+      font-style: italic; color: var(--text-dim); line-height: 1.6;
+    }
+
+    .divider { display: flex; align-items: center; gap: 1rem; margin: 2rem 0; }
+    .divider::before, .divider::after {
+      content: ''; flex: 1; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+    }
+    .divider span { color: var(--gold); font-size: 1rem; }
+
+    /* ── GPS Code Display ── */
+    .code-display {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.8rem 1rem;
+      margin-bottom: 3rem;
+      text-align: center;
+      animation: fadeDown 1s 0.2s ease both;
+    }
+    .code-display-label {
+      font-family: 'Cinzel', serif;
+      font-size: 0.65rem; letter-spacing: 0.35em;
+      color: var(--text-dim); text-transform: uppercase;
+      margin-bottom: 1.4rem;
+    }
+
+    .gps-string {
+      display: flex; justify-content: center; align-items: center;
+      flex-wrap: wrap; row-gap: 0.8rem; column-gap: 0;
+    }
+    .gps-line { display: flex; align-items: center; gap: 2px; }
+    .gps-sep {
+      color: var(--gold-dim);
+      font-family: 'Cinzel', serif;
+      font-size: clamp(0.9rem, 2.5vw, 1.2rem);
+      padding: 0 2px;
+    }
+    .gps-space { width: 1rem; }
+
+    .dslot {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: clamp(28px, 5vw, 38px);
+      height: clamp(36px, 6vw, 48px);
+      border: 1px solid var(--border);
+      border-radius: 5px; background: var(--bg);
+      color: var(--gold);
+      font-family: 'Cinzel', serif;
+      font-size: clamp(0.85rem, 2.5vw, 1.1rem);
+      transition: all 0.4s ease;
+      position: relative;
+    }
+    /* dash when empty */
+    .dslot::after {
+      content: '';
+      display: block; width: 12px; height: 2px;
+      background: var(--border); border-radius: 2px;
+    }
+    .dslot.filled {
+      border-color: var(--gold-dim);
+      background: #1a160a;
+      box-shadow: 0 0 12px rgba(201,168,76,0.15);
+    }
+    .dslot.filled::after { display: none; }
+    .dslot span { position: absolute; }
+
+    @keyframes revealNum {
+      0%   { opacity: 0; transform: scale(0.3) rotate(-15deg); }
+      60%  { transform: scale(1.3) rotate(4deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+    .dslot.animate span { animation: revealNum 0.5s ease both; }
+
+    /* ── Questions ── */
+    .questions-grid { display: flex; flex-direction: column; gap: 1.1rem; }
+
+    .question-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px; overflow: hidden;
+      animation: fadeUp 0.6s ease both;
+      transition: border-color 0.3s;
+    }
+    .question-card:hover { border-color: var(--gold-dim); }
+    .question-card.solved { border-color: var(--gold-dim); }
+    .question-card.wrong  { border-color: var(--red); animation: shake 0.4s ease; }
+
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .card-header {
+      padding: 1rem 1.4rem;
+      display: flex; align-items: flex-start; gap: 1rem;
+      cursor: pointer; user-select: none;
+    }
+    .q-number {
+      font-family: 'Cinzel', serif; font-size: 0.7rem;
+      letter-spacing: 0.2em; color: var(--gold-dim);
+      min-width: 26px; padding-top: 2px;
+    }
+    .q-text { flex: 1; font-size: 1.1rem; line-height: 1.5; color: var(--text); }
+    .q-badge {
+      display: flex; align-items: center; justify-content: center;
+      width: 32px; height: 32px; border-radius: 50%;
+      font-family: 'Cinzel', serif; font-size: 0.9rem; font-weight: 600;
+      flex-shrink: 0; transition: all 0.4s ease;
+    }
+    .q-badge.pending   { border: 1px solid var(--border); color: var(--text-dim); }
+    .q-badge.correct   { background: rgba(46,204,113,0.15); border: 1px solid var(--green-lit); color: var(--green-lit); }
+    .q-badge.incorrect { background: rgba(139,32,32,0.2); border: 1px solid var(--red); color: #e05555; }
+
+    .card-body { padding: 0 1.4rem 1.2rem; display: none; }
+    .card-body.open { display: block; }
+
+    .input-row { display: flex; gap: 0.6rem; margin-top: 0.2rem; }
+    .answer-input {
+      flex: 1; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 6px; padding: 0.65rem 1rem;
+      color: var(--text); font-family: 'Cormorant Garamond', serif;
+      font-size: 1.05rem; outline: none; transition: border-color 0.2s;
+    }
+    .answer-input:focus { border-color: var(--gold-dim); }
+    .answer-input::placeholder { color: var(--text-dim); font-style: italic; }
+
+    .btn-validate {
+      background: transparent; border: 1px solid var(--gold-dim);
+      border-radius: 6px; color: var(--gold);
+      font-family: 'Cinzel', serif; font-size: 0.65rem;
+      letter-spacing: 0.15em; padding: 0 1rem;
+      cursor: pointer; transition: all 0.2s; white-space: nowrap;
+    }
+    .btn-validate:hover { background: rgba(201,168,76,0.1); border-color: var(--gold); }
+
+    .feedback { margin-top: 0.7rem; font-size: 0.95rem; font-style: italic; min-height: 1.2rem; }
+    .feedback.ok  { color: var(--green-lit); }
+    .feedback.err { color: #e05555; }
+
+    /* ── Final ── */
+    #final-section { display: none; margin-top: 3rem; animation: fadeUp 1s ease both; }
+    #final-section.visible { display: block; }
+
+    .final-card {
+      background: var(--surface);
+      border: 1px solid var(--gold-dim);
+      border-radius: 12px; padding: 2.5rem 2rem;
+      text-align: center; position: relative; overflow: hidden;
+    }
+    .final-card::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 50% 0%, rgba(201,168,76,0.07), transparent 70%);
+      pointer-events: none;
+    }
+    .final-card h2 {
+      font-family: 'Cinzel', serif; font-size: 1.6rem;
+      color: var(--gold); margin-bottom: 1.2rem; letter-spacing: 0.1em;
+    }
+    .final-card p {
+      font-size: 1.15rem; font-style: italic;
+      color: var(--text-dim); line-height: 1.8; margin-bottom: 1.8rem;
+    }
+
+    .final-code-block {
+      background: var(--bg); border: 1px solid var(--gold-dim);
+      border-radius: 8px; padding: 1.2rem 1.5rem;
+      display: inline-block; width: 100%;
+    }
+    .final-code-label {
+      font-family: 'Cinzel', serif; font-size: 0.6rem;
+      letter-spacing: 0.35em; color: var(--text-dim);
+      text-transform: uppercase; margin-bottom: 0.8rem;
+    }
+    .final-code-value {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1rem, 3vw, 1.35rem);
+      color: var(--gold); letter-spacing: 0.08em;
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="container">
+
+  <!-- ✏️ MODIFIE le titre et le sous-titre -->
+  <header>
+    <div class="header-ornament">✦ Bravo tu es arrivée sur le bon site ✦</div>
+    <h1>Pour Toi</h1>
+    <p>Réponds à chaque question pour révéler<br/>le code secret, chiffre par chiffre ! (NE MET PAS DE MAJUSCULE, contact Titouan sur snap si il y a un soucis).</p>
+  </header>
+
+  <!-- Code GPS masqué
+       43°31'28.6"N  5°27'07.7"E
+       d0 d1  d2 d3  d4 d5 . d6   d7  d8 d9  d10 d11 . d12
+        4  3   3  1   2  8   6     5   2  7    0   7     7
+  -->
+  <div class="code-display">
+    <div class="code-display-label">Le code secret</div>
+    <div class="gps-string">
+      <div class="gps-line">
+        <div class="dslot" id="d0"><span></span></div>
+        <div class="dslot" id="d1"><span></span></div>
+        <div class="gps-sep">°</div>
+        <div class="dslot" id="d2"><span></span></div>
+        <div class="dslot" id="d3"><span></span></div>
+        <div class="gps-sep">'</div>
+        <div class="dslot" id="d4"><span></span></div>
+        <div class="dslot" id="d5"><span></span></div>
+        <div class="gps-sep">.</div>
+        <div class="dslot" id="d6"><span></span></div>
+        <div class="gps-sep">"N</div>
+      </div>
+      <div class="gps-space"></div>
+      <div class="gps-line">
+        <div class="dslot" id="d7"><span></span></div>
+        <div class="gps-sep">°</div>
+        <div class="dslot" id="d8"><span></span></div>
+        <div class="dslot" id="d9"><span></span></div>
+        <div class="gps-sep">'</div>
+        <div class="dslot" id="d10"><span></span></div>
+        <div class="dslot" id="d11"><span></span></div>
+        <div class="gps-sep">.</div>
+        <div class="dslot" id="d12"><span></span></div>
+        <div class="gps-sep">"E</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Questions -->
+  <div class="questions-grid" id="questions-grid"></div>
+
+  <!-- Section finale -->
+  <div id="final-section">
+    <div class="divider"><span>✦</span></div>
+    <div class="final-card">
+
+      <!-- ✏️ MODIFIE le message final ici -->
+      <h2>Tu as tout trouvé ✦</h2>
+      <p>
+        Bravo tu as tous trouvé, tu mérite bien le code secret.<br/><br/>
+        Voici ton code. Tu sauras quoi en faire. 🖤
+      </p>
+
+      <div class="final-code-block">
+        <div class="final-code-label">Ton code</div>
+        <!-- ✏️ MODIFIE ce texte si tu veux changer la présentation finale -->
+        <div class="final-code-value">43°31'28.6"N &nbsp;&nbsp; 5°27'07.7"E</div>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+  /* ================================================================
+     ✏️  MODIFIE CE TABLEAU — 13 questions, une par chiffre
+     Ordre des chiffres du code : 4 · 3 · 3 · 1 · 2 · 8 · 6 · 5 · 2 · 7 · 0 · 7 · 7
+     ================================================================ */
+  const QUESTIONS = [
+    {
+      question : `QUESTION 1 — La date de notre premier bisous (--/--/----) ?`,
+      answer   : `20/07/2025`,
+      digit    : "4",
+      hint     : `Bien vu tu t'es pas faites avoir 🖤 Premier chiffre révélé.`,
+      wrong    : `C'est pas exactement ça... réfléchis encore.`
+    },
+    {
+      question : `QUESTION 2 — Le premier film qu'on a regardé ensemble ?`,
+      answer   : `usual suspect`,
+      digit    : "3",
+      hint     : `Absolut cinéma ✋😐🤚 🖤 Deuxième chiffre trouvé.`,
+      wrong    : `Mais what c'est pas ça.`
+    },
+    {
+      question : `QUESTION 3 — C'est quoi que je préfère chez toi (en un mot) ?`,
+      answer   : `humour`,
+      digit    : "3",
+      hint     : `J'ai hésité avec autre chose 🖤 Troisième chiffre dévoilé.`,
+      wrong    : `Et non j'ai pas mis ça.`
+    },
+    {
+      question : `QUESTION 4 — 3 × 4 + (10 ÷ 2) - 5 = ???`,
+      answer   : `19`,
+      digit    : "1",
+      hint     : `Pour m'assurer que t'as les bases 🖤 Quatrième chiffre obtenu.`,
+      wrong    : `Outch...`
+    },
+    {
+      question : `QUESTION 5 — C'est qui la pioche ?`,
+      answer   : `pogba`,
+      digit    : "2",
+      hint     : `Tout à fait 🖤 Cinquième chiffre révélé.`,
+      wrong    : `J'espère que t'as pas mis Griezmann...`
+    },
+    {
+      question : `QUESTION 6 — Mon son préf de Jul ?`,
+      answer   : `6.35`,
+      digit    : "8",
+      hint     : `C'était simple mais bien vu 🖤 Sixième chiffre trouvé.`,
+      wrong    : `Je comprends que t'aies hésité avec celui-ci.`
+    },
+    {
+      question : `QUESTION 7 — C'est qui le patron ?`,
+      answer   : `titouan`,
+      digit    : "6",
+      hint     : `Et voilà, c'est écrit noir sur blanc maintenant 🖤 Septième chiffre !`,
+      wrong    : `Oulà, pas du tout...`
+    },
+    {
+      question : `QUESTION 8 — En quelle année l'OM décroche la LDC ?`,
+      answer   : `1993`,
+      digit    : "5",
+      hint     : `Ça c'est ma nounouki 🖤 Huitième chiffre révélé.`,
+      wrong    : `Je suis extrêmement déçu.`
+    },
+    {
+      question : `QUESTION 9 — Le premier son que tu m'as conseillé ?`,
+      answer   : `skydweller`,
+      digit    : "2",
+      hint     : `Mythique 🖤 Neuvième chiffre trouvé.`,
+      wrong    : `Indice : c'est de SCH.`
+    },
+    {
+      question : `QUESTION 10 — Quel est notre premier restau ensemble ?`,
+      answer   : `naruto`,
+      digit    : "7",
+      hint     : `Faudra qu'on y retourne 🖤 Dixième chiffre dévoilé.`,
+      wrong    : `Mais quelle erreur...`
+    },
+    {
+      question : `QUESTION 11 — Le meilleur sushi qu'on a fait ?`,
+      answer   : `le yen`,
+      digit    : "0",
+      hint     : `Les sushis aux anguilles 🤤 🖤 Onzième chiffre révélé.`,
+      wrong    : `Désolé mais c'est pas Sushi Shop.`
+    },
+    {
+      question : `QUESTION 12 — Quel est le surnom d'Hippo ?`,
+      answer   : `hippogoat`,
+      digit    : "7",
+      hint     : `Juste un goat au final 🖤 Douzième chiffre trouvé.`,
+      wrong    : `Le pauvre...`
+    },
+    {
+      question : `QUESTION 13 — C'est quoi le fameux message de ma note insta ?`,
+      answer   : `qui joia vendredi soir ?`,
+      digit    : "7",
+      hint     : `Le message déclencheur finalement 🖤 Dernier chiffre révélé !`,
+      wrong    : `sans mettre de trema stppppSS`
+    },
+  ];
+
+  /* ================================================================
+     NE MODIFIE PAS CE QUI SUIT
+  ================================================================ */
+
+  function normalize(str) {
+    return str.toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .trim();
+  }
+
+  const state = new Array(QUESTIONS.length).fill(false);
+
+  // Étoiles
+  (function() {
+    const c = document.getElementById('stars');
+    for (let i = 0; i < 80; i++) {
+      const s = document.createElement('div');
+      s.className = 'star';
+      s.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${3+Math.random()*5}s;--delay:${Math.random()*6}s;--op:${0.2+Math.random()*0.5}`;
+      c.appendChild(s);
+    }
+  })();
+
+  // Cartes questions
+  (function() {
+    const grid = document.getElementById('questions-grid');
+    QUESTIONS.forEach((q, i) => {
+      const num = i < 9 ? `0${i+1}` : `${i+1}`;
+      const div = document.createElement('div');
+      div.className = 'question-card';
+      div.id = `card-${i}`;
+      div.style.animationDelay = `${0.3 + i * 0.06}s`;
+      div.innerHTML = `
+        <div class="card-header" onclick="toggleCard(${i})">
+          <span class="q-number">${num}</span>
+          <span class="q-text">${q.question}</span>
+          <div class="q-badge pending" id="badge-${i}">?</div>
+        </div>
+        <div class="card-body" id="body-${i}">
+          <div class="input-row">
+            <input class="answer-input" id="input-${i}" type="text"
+              placeholder="Ta réponse..."
+              onkeydown="if(event.key==='Enter') validate(${i})"/>
+            <button class="btn-validate" onclick="validate(${i})">Valider</button>
+          </div>
+          <div class="feedback" id="fb-${i}"></div>
+        </div>`;
+      grid.appendChild(div);
+    });
+    document.getElementById('body-0').classList.add('open');
+  })();
+
+  function toggleCard(i) {
+    if (state[i]) return;
+    const body = document.getElementById(`body-${i}`);
+    body.classList.toggle('open');
+    if (body.classList.contains('open')) document.getElementById(`input-${i}`).focus();
+  }
+
+  function validate(i) {
+    if (state[i]) return;
+    const input = document.getElementById(`input-${i}`);
+    if (normalize(input.value) === normalize(QUESTIONS[i].answer)) {
+      state[i] = true;
+      document.getElementById(`card-${i}`).classList.add('solved');
+      const badge = document.getElementById(`badge-${i}`);
+      badge.className = 'q-badge correct';
+      badge.textContent = '✓';
+      const fb = document.getElementById(`fb-${i}`);
+      fb.className = 'feedback ok';
+      fb.textContent = QUESTIONS[i].hint;
+      input.disabled = true;
+
+      const slot = document.getElementById(`d${i}`);
+      slot.classList.add('filled');
+      slot.querySelector('span').textContent = QUESTIONS[i].digit;
+      setTimeout(() => slot.classList.add('animate'), 50);
+
+      if (state.every(Boolean)) {
+        setTimeout(() => {
+          const fin = document.getElementById('final-section');
+          fin.classList.add('visible');
+          fin.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 700);
+      }
+    } else {
+      const card = document.getElementById(`card-${i}`);
+      card.classList.add('wrong');
+      const fb = document.getElementById(`fb-${i}`);
+      fb.className = 'feedback err';
+      fb.textContent = QUESTIONS[i].wrong;
+      setTimeout(() => card.classList.remove('wrong'), 500);
+    }
+  }
+</script>
+</body>
+</html>
